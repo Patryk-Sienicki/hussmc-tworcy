@@ -1,0 +1,172 @@
+<%- include('partials/head') %>
+<% const head = (n) => `https://mc-heads.net/avatar/${encodeURIComponent(n)}/64`; %>
+
+<section class="hero">
+  <div class="cloud cloud--a"></div>
+  <div class="cloud cloud--b"></div>
+  <div class="wrap hero__grid">
+    <div>
+      <span class="eyebrow eyebrow--purple">Program Twórców</span>
+      <h1><span class="c-purple">Nagrywaj</span>, streamuj i <span class="c-pink">zarabiaj</span> z nami!</h1>
+      <p style="font-size:1.12rem;max-width:560px">
+        Robisz TikToki albo filmy na YouTube z HussMC? Każdy gracz, który wpisze w grze Twój nick,
+        to głos dla Ciebie. Zbierz <b><%= minVotes %> głosów</b> i wypłać je w złotówkach albo wPLN na serwerze.
+      </p>
+      <div class="hero__actions">
+        <% if (locals.user) { %>
+          <a class="btn btn--yellow" href="/panel">Mój panel</a>
+        <% } else { %>
+          <a class="btn btn--discord" href="/auth/discord"><%- include('partials/icon-discord') %>Dołącz przez Discorda</a>
+        <% } %>
+        <a class="btn btn--white" href="#jak-to-dziala">Jak to działa?</a>
+      </div>
+      <p class="hero__note"><span class="dot"></span><%= creators.length %> twórców w programie<% if (live.length) { %> · <%= live.length %> teraz na żywo<% } %></p>
+    </div>
+    <div class="mock">
+      <div class="card">
+        <div class="mock__chat" aria-label="Przykład głosowania w grze">
+          <div><span class="w">&gt; /tworca TwojNick</span></div>
+          <div><span class="p">Twórcy »</span> Na pewno chcesz oddać głos na <span class="p">TwojNick</span>?</div>
+          <div><span class="g">[ TAK ]</span> <span style="color:#ff8a8a">[ NIE ]</span></div>
+          <div><span class="p">Twórcy »</span> <span class="g">Dziękujemy! Oddałeś głos.</span></div>
+        </div>
+        <div class="mock__stats">
+          <div class="stat stat--purple"><div class="stat__label">Do wypłaty</div><div class="stat__value">124</div></div>
+          <div class="stat stat--green"><div class="stat__label">Wypłata</div><div class="stat__value"><%= Math.round(124 * tiers[tiers.length - 1].zl) %> zł</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<% if (live.length) { %>
+<section class="section section--alt" id="live">
+  <div class="wrap">
+    <div class="section__head">
+      <span class="eyebrow eyebrow--pink">Na żywo</span>
+      <h2>Teraz nadają</h2>
+      <p>Wpadnij na live i wspieraj twórców z HussMC!</p>
+    </div>
+    <div class="grid grid-3">
+      <% live.forEach(c => { %>
+        <article class="card creator reveal">
+          <div class="creator__top">
+            <img class="creator__skin" src="<%= head(c.name) %>" alt="" width="64" height="64" loading="lazy">
+            <div>
+              <div class="creator__name"><%= c.name %></div>
+              <span class="tag tag--live">● LIVE</span>
+            </div>
+          </div>
+          <% if (c.live.title) { %><p style="margin:0"><%= c.live.title %></p><% } %>
+          <div class="creator__actions">
+            <a class="btn btn--red btn--sm" href="<%= c.live.url %>" target="_blank" rel="noopener">Oglądaj live</a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section" id="jak-to-dziala">
+  <div class="wrap">
+    <div class="section__head">
+      <span class="eyebrow">Jak to działa</span>
+      <h2>Cztery kroki do pierwszej wypłaty</h2>
+      <p>Wszystko załatwisz tutaj – bez pisania do nikogo.</p>
+    </div>
+    <div class="grid grid-4">
+      <div class="card step reveal"><div class="step__num">1</div><h3>Zaloguj się</h3><p>Przez Discorda, jednym kliknięciem.</p></div>
+      <div class="card step reveal"><div class="step__num">2</div><h3>Połącz konta</h3><p>Minecraft kodem w grze, a potem TikToka albo YouTube.</p></div>
+      <div class="card step reveal"><div class="step__num">3</div><h3>Zbieraj głosy</h3><p>Gracze wpisują <b>/tworca Twój‑nick</b>. Każdy może zagłosować tylko raz.</p></div>
+      <div class="card step reveal"><div class="step__num">4</div><h3>Wypłać</h3><p>Od <%= minVotes %> głosów: złotówki albo wPLN na serwerze.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" id="stawki">
+  <div class="wrap">
+    <div class="section__head">
+      <span class="eyebrow eyebrow--yellow">Stawki</span>
+      <h2>Im więcej głosów, tym lepsza stawka</h2>
+      <p>Stawka zależy od tego, ile głosów wypłacasz naraz. Opłaca się uzbierać więcej!</p>
+    </div>
+    <div class="grid grid-3">
+      <% tiers.forEach((t, i) => { const next = tiers[i + 1]; %>
+        <div class="card tier reveal <%= i === tiers.length - 1 ? 'tier--best' : '' %>">
+          <div class="tier__from"><%= t.from %><%= next ? '–' + (next.from - 1) : '+' %></div>
+          <div class="tier__label">głosów w wypłacie</div>
+          <div class="tier__rates">
+            <span class="tag tag--green"><%= t.zl.toFixed(2).replace('.', ',') %> zł / głos</span>
+            <span class="tag tag--purple"><%= String(t.wpln).replace('.', ',') %> wPLN / głos</span>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tworcy">
+  <div class="wrap">
+    <div class="section__head">
+      <span class="eyebrow eyebrow--blue">Twórcy</span>
+      <h2>Poznaj naszych twórców</h2>
+      <p>Kliknij komendę, żeby ją skopiować, i wklej w grze na <b><%= locals.config.settings.serverAddress %></b>.</p>
+    </div>
+    <div class="grid grid-2" style="align-items:start">
+      <div>
+        <h3>🏆 Ranking miesiąca</h3>
+        <% if (monthTop.length) { %>
+          <ol class="rank-list">
+            <% monthTop.forEach((t, i) => { %>
+              <li><span class="pos"><%= i + 1 %></span><img class="avatar avatar--sm" src="<%= head(t.name) %>" alt="" width="30" height="30" loading="lazy"><%= t.name %><span class="votes"><%= t.votes %></span></li>
+            <% }) %>
+          </ol>
+        <% } else { %>
+          <div class="card card--tight"><p style="margin:0">W tym miesiącu nikt jeszcze nie dostał głosu. Możesz być pierwszy!</p></div>
+        <% } %>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        <% if (!creators.length) { %>
+          <div class="card"><h3>Tu będzie Twoje miejsce</h3><p>Program dopiero startuje. Dołącz jako pierwszy twórca!</p><a class="btn btn--sm" href="/panel">Zostań twórcą</a></div>
+        <% } %>
+        <% creators.slice(0, 12).forEach(c => { %>
+          <article class="card card--tight creator reveal">
+            <div class="creator__top">
+              <img class="creator__skin" src="<%= head(c.name) %>" alt="" width="64" height="64" loading="lazy">
+              <div>
+                <div class="creator__name"><%= c.name %></div>
+                <span class="tag tag--<%= c.platform %>"><%= c.platform === 'youtube' ? 'YouTube' : 'TikTok' %></span>
+                <% if (c.live) { %><span class="tag tag--live">● LIVE</span><% } %>
+              </div>
+            </div>
+            <div class="creator__votes"><%= c.votes %> głosów</div>
+            <div class="creator__actions">
+              <button class="cmd" type="button" data-copy="/tworca <%= c.name %>" title="Kopiuj komendę">/tworca <%= c.name %></button>
+              <a class="btn btn--ghost btn--sm" href="<%= c.url %>" target="_blank" rel="noopener">Kanał</a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" id="pytania">
+  <div class="wrap">
+    <div class="section__head">
+      <span class="eyebrow eyebrow--blue">Pytania</span>
+      <h2>Najczęstsze pytania</h2>
+    </div>
+    <div class="faq">
+      <details><summary>Kto może zostać twórcą?</summary><p>Każdy, kto nagrywa albo streamuje HussMC na TikToku lub YouTube. Łączysz jedno konto (TikTok albo YouTube), a administracja sprawdza zgłoszenie.</p></details>
+      <details><summary>Jak gracze na mnie głosują?</summary><p>Wpisują w grze <b>/tworca Twój-nick</b>. Każde konto głosuje tylko raz i nie może zmienić głosu. Żeby zagłosować, trzeba przegrać na serwerze co najmniej 30 minut.</p></details>
+      <details><summary>Czy mogę zagłosować na siebie z drugiego konta?</summary><p>Nie. Głosy z tego samego połączenia, z Twojego IP i z VPN są blokowane, a podejrzane głosy sprawdza administracja. Za oszukiwanie twórca traci głosy i miejsce w programie.</p></details>
+      <details><summary>Ile mogę dostać?</summary><p>Minimum do wypłaty to <%= minVotes %> głosów. Stawki rosną z liczbą głosów w jednej wypłacie – zobacz sekcję „Stawki”.</p></details>
+      <details><summary>Jestem niepełnoletni. Mogę wypłacić złotówki?</summary><p>Tak, ale tylko za zgodą rodzica albo opiekuna. Bez tego wybierz wPLN – trafią na Twoje konto w grze.</p></details>
+      <details><summary>Gdzie rozmawiam z administracją?</summary><p>Przy zgłoszeniu i każdej wypłacie otwiera się rozmowa. Możesz pisać tutaj na stronie albo na naszym Discordzie – wiadomości widać w obu miejscach.</p></details>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

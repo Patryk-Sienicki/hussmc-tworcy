@@ -1,0 +1,237 @@
+<%- include('partials/head') %>
+<%
+  const u = user;
+  const fmtDate = (d) => d ? new Date(d).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Warsaw' }) : '-';
+  const zl = (v) => Number(v).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+  const statusTag = { awaiting_currency: 'yellow', pending: 'blue', paid: 'green', rejected: 'red' };
+%>
+
+<section class="page-head">
+  <div class="cloud cloud--a"></div>
+  <div class="wrap page-head__row" style="position:relative;z-index:1">
+    <img class="avatar avatar--lg" src="<%= avatarUrl(u) %>" alt="" width="72" height="72">
+    <div>
+      <h1 style="margin:0;font-size:clamp(2rem,4vw,2.8rem)">Cześć, <span class="c-purple"><%= displayName(u) %></span>!</h1>
+      <% if (creator) { %>
+        <span class="tag tag--purple">🎬 Twórca</span>
+        <span class="tag tag--<%= creator.platform %>"><%= PLATFORM_NAMES[creator.platform] %></span>
+        <% if (creator.live && creator.live.active) { %><span class="tag tag--live">● LIVE</span><% } %>
+        <% if (creator.status !== 'active') { %><span class="tag tag--red">Zawieszony</span><% } %>
+      <% } else { %>
+        <span class="tag tag--gray">Kandydat na twórcę</span>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<div class="wrap" style="display:grid;gap:26px">
+
+<% if (creator) { %>
+  <% if (creator.status !== 'active') { %>
+    <div class="notice">⏸️ Twoje konto twórcy jest zawieszone – gracze nie mogą teraz na Ciebie głosować. Napisz do administracji na Discordzie.</div>
+  <% } %>
+
+  <div class="grid grid-4">
+    <div class="stat stat--purple"><div class="stat__label">Do wypłaty</div><div class="stat__value"><%= stats.available %></div><div class="muted">głosów</div></div>
+    <div class="stat stat--pink"><div class="stat__label">Wszystkie głosy</div><div class="stat__value"><%= stats.total %></div><div class="muted"><%= stats.reserved ? stats.reserved + ' w trakcie wypłaty' : 'od początku' %></div></div>
+    <div class="stat stat--green"><div class="stat__label">Wypłacone</div><div class="stat__value"><%= stats.paid %></div><div class="muted">głosów</div></div>
+    <div class="stat stat--yellow"><div class="stat__label">Miejsce</div><div class="stat__value">#<%= stats.rank %></div><div class="muted">w rankingu</div></div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card" id="wyplata">
+      <span class="eyebrow eyebrow--yellow">Wypłata</span>
+      <% if (creator.openPayoutId) { const open = stats.payouts.find(p => String(p._id) === String(creator.openPayoutId)); %>
+        <h3>Masz otwartą wypłatę</h3>
+        <p>Administracja zajmuje się nią w rozmowie. Kolejną wypłatę zrobisz po jej zamknięciu.</p>
+        <% if (open && open.ticketId) { %><a class="btn" href="/panel/rozmowa/<%= open.ticketId %>">Przejdź do rozmowy</a><% } %>
+      <% } else if (stats.quote) { %>
+        <h3>Możesz wypłacić <span class="c-purple"><%= stats.available %></span> głosów</h3>
+        <p>To <b><%= zl(stats.quote.zl) %></b> albo <b><%= stats.quote.wpln.toLocaleString('pl-PL') %> wPLN</b> (stawka od <%= stats.quote.tier.from %> głosów).</p>
+        <% if (stats.next) { %>
+          <p class="muted">Jeszcze <b><%= stats.next.from - stats.available %></b> głosów i wskoczysz na stawkę <%= stats.next.zl.toFixed(2).replace('.', ',') %> zł / głos.</p>
+          <div class="progress" aria-hidden="true"><div class="progress__bar" style="width:<%= Math.min(100, Math.round(stats.available / stats.next.from * 100)) %>%"></div></div>
+        <% } %>
+        <form method="post" action="/panel/wyplata" style="margin-top:14px">
+          <button class="btn btn--yellow" type="submit" <%= creator.status !== 'active' ? 'disabled' : '' %>>💸 Wypłać <%= stats.available %> głosów</button>
+        </form>
+        <p class="muted" style="margin-top:12px">Walutę wybierzesz w następnym kroku. Możesz też wpisać <b>/tworcawyplac</b> na Discordzie.</p>
+      <% } else { %>
+        <h3>Do wypłaty brakuje <span class="c-purple"><%= minVotes - stats.available %></span> głosów</h3>
+        <p>Minimum to <%= minVotes %> głosów. Masz <%= stats.available %>.</p>
+        <div class="progress" aria-hidden="true"><div class="progress__bar" style="width:<%= Math.min(100, Math.round(stats.available / minVotes * 100)) %>%"></div></div>
+        <button class="btn btn--yellow" type="button" disabled style="margin-top:12px">💸 Wypłać</button>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <span class="eyebrow eyebrow--blue">Twoja komenda</span>
+      <h3>Podaj ją widzom</h3>
+      <p>Gracze wpisują ją w grze na <b><%= locals.config.settings.serverAddress %></b>. Każdy głosuje tylko raz.</p>
+      <button class="cmd" type="button" data-copy="/tworca <%= creator.name %>" style="font-size:1.15rem;padding:12px 16px">/tworca <%= creator.name %> 📋</button>
+      <dl class="kv" style="margin-top:18px">
+        <dt>Kanał</dt><dd><a href="<%= creator.url %>" target="_blank" rel="noopener"><%= creator.url %></a></dd>
+        <dt>Live</dt><dd><%= creator.live && creator.live.active ? '🔴 nadajesz teraz' : 'wykrywamy automatycznie' %></dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Głosy z ostatnich 30 dni</h3>
+    <% const max = Math.max(1, ...stats.days.map(d => d.n)); %>
+    <div class="chart" role="img" aria-label="Wykres głosów z ostatnich 30 dni">
+      <% stats.days.forEach(d => { %><div class="chart__bar" style="height:<%= Math.max(2, Math.round(d.n / max * 100)) %>%" data-label="<%= d.label %>: <%= d.n %>"></div><% }) %>
+    </div>
+    <div class="chart__axis"><span><%= stats.days[0].label %></span><span><%= stats.days[14].label %></span><span>dziś</span></div>
+  </div>
+
+  <div class="card">
+    <h3>Historia wypłat</h3>
+    <% if (!stats.payouts.length) { %>
+      <p style="margin:0">Jeszcze nic nie wypłacałeś.</p>
+    <% } else { %>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Data</th><th>Głosy</th><th>Kwota</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        <% stats.payouts.forEach(p => { %>
+          <tr>
+            <td><%= fmtDate(p.createdAt) %></td>
+            <td><%= p.votes %></td>
+            <td><%= p.currency === 'zl' ? zl(p.amount) : p.currency === 'wpln' ? p.amount.toLocaleString('pl-PL') + ' wPLN' : '—' %></td>
+            <td><span class="tag tag--<%= statusTag[p.status] %>"><%= STATUS_NAMES[p.status] %></span></td>
+            <td><% if (p.ticketId) { %><a href="/panel/rozmowa/<%= p.ticketId %>">Rozmowa</a><% } %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+    <% } %>
+  </div>
+
+<% } else { %>
+  <%
+    const s1 = true, s2 = !!u.mc, s3 = !!u.social, s4 = !!state.pending;
+    const cls = (done, current) => done ? 'is-done' : current ? 'is-current' : 'is-locked';
+  %>
+  <div class="card">
+    <span class="eyebrow eyebrow--purple">Dołącz do programu</span>
+    <h2 style="font-size:2rem">Zostań twórcą HussMC</h2>
+    <p>Cztery krótkie kroki. Po akceptacji gracze będą mogli na Ciebie głosować.</p>
+    <div class="onboard">
+
+      <div class="onboard__step is-done">
+        <div class="onboard__badge">✓</div>
+        <div><h3>Konto Discord</h3><p style="margin:0">Zalogowano jako <b><%= u.username %></b>.</p></div>
+      </div>
+
+      <div class="onboard__step <%= cls(s2, !s2) %>" id="minecraft">
+        <div class="onboard__badge"><%= s2 ? '✓' : '2' %></div>
+        <div>
+          <h3>Konto Minecraft</h3>
+          <% if (s2) { %>
+            <p style="margin:0">Połączono z <b><%= u.mcName %></b><% if (player) { %> · czas gry: <%= Math.floor((player.playtime || 0) / 60) %> min<% } %>.</p>
+          <% } else { %>
+            <p>Wygeneruj kod, wejdź na <b><%= locals.config.settings.serverAddress %></b>, zaloguj się i wpisz komendę w czacie. Kod działa 5 minut.</p>
+            <div id="link-code" class="<%= code ? '' : 'hidden' %>">
+              <div class="code-box">/tworcapolacz <b data-code><%= code ? code._id : '' %></b></div>
+              <p class="muted"><span class="dot" style="display:inline-block;vertical-align:middle;margin-right:8px"></span>Czekam, aż wpiszesz kod w grze…</p>
+            </div>
+            <button class="btn" type="button" data-generate-code>🔑 <%= code ? 'Nowy kod' : 'Wygeneruj kod' %></button>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="onboard__step <%= cls(s3, s2 && !s3) %>" id="platforma">
+        <div class="onboard__badge"><%= s3 ? '✓' : '3' %></div>
+        <div>
+          <h3>TikTok albo YouTube</h3>
+          <% if (s3) { %>
+            <p style="margin:0 0 10px">
+              <span class="tag tag--<%= u.social.platform %>"><%= PLATFORM_NAMES[u.social.platform] %></span>
+              <a href="<%= u.social.url %>" target="_blank" rel="noopener"><%= u.social.name %></a>
+              <% if (u.social.followers != null) { %> · <%= u.social.followers.toLocaleString('pl-PL') %> obserwujących<% } %>
+            </p>
+            <% if (!state.pending) { %>
+              <form method="post" action="/panel/platforma/odlacz"><button class="btn btn--ghost btn--sm" type="submit">Odłącz</button></form>
+            <% } %>
+          <% } else { %>
+            <p>Połącz <b>jedno</b> konto, na którym publikujesz. Dzięki temu wiemy, że kanał naprawdę jest Twój.</p>
+            <% if (u.pendingBio) { const pb = u.pendingBio; %>
+              <div class="notice notice--blue" style="display:block">
+                <p style="margin:0 0 8px;color:inherit">Wklej ten kod do <b><%= pb.platform === 'tiktok' ? 'bio profilu TikTok' : 'opisu kanału YouTube' %></b> i zapisz zmiany:</p>
+                <div class="code-box" style="margin:0 0 10px"><b><%= pb.code %></b></div>
+                <div class="actions">
+                  <form method="post" action="/panel/bio/sprawdz"><button class="btn btn--green btn--sm" type="submit">Sprawdź</button></form>
+                  <form method="post" action="/panel/bio/anuluj"><button class="btn btn--ghost btn--sm" type="submit">Anuluj</button></form>
+                </div>
+                <p class="muted" style="margin:10px 0 0">Po weryfikacji możesz usunąć kod z opisu.</p>
+              </div>
+            <% } else { %>
+              <div class="actions" style="margin-bottom:14px">
+                <% if (oauth.tiktok) { %><a class="btn btn--sm" style="--bg:#1d1d2b;--bg-dark:#000" href="/auth/tiktok">Połącz TikTok</a><% } %>
+                <% if (oauth.youtube) { %><a class="btn btn--red btn--sm" href="/auth/youtube">Połącz YouTube</a><% } %>
+              </div>
+              <% if (bioFallback) { %>
+                <details <%= !oauth.tiktok && !oauth.youtube ? 'open' : '' %>>
+                  <summary class="label" style="cursor:pointer"><%= oauth.tiktok || oauth.youtube ? 'Nie działa? Zweryfikuj kodem w opisie' : 'Weryfikacja kodem w opisie profilu' %></summary>
+                  <form method="post" action="/panel/bio/start" class="inline-form" style="margin-top:10px">
+                    <select class="input" name="platform" style="flex:0 0 auto" aria-label="Platforma">
+                      <option value="tiktok">TikTok</option>
+                      <option value="youtube">YouTube</option>
+                    </select>
+                    <input class="input" name="link" placeholder="https://www.tiktok.com/@twojanazwa" required aria-label="Link do profilu">
+                    <button class="btn btn--sm" type="submit" <%= s2 ? '' : 'disabled' %>>Dalej</button>
+                  </form>
+                </details>
+              <% } %>
+            <% } %>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="onboard__step <%= cls(s4, s2 && s3 && !s4) %>" id="zgloszenie">
+        <div class="onboard__badge"><%= s4 ? '⏳' : '4' %></div>
+        <div>
+          <h3>Zgłoszenie</h3>
+          <% if (state.pending) { %>
+            <p>Zgłoszenie czeka na administrację. Odpowiedź dostaniesz w rozmowie (tu na stronie i na Discordzie).</p>
+            <a class="btn btn--blue btn--sm" href="/panel/rozmowa/<%= state.pending.ticketId %>">Otwórz rozmowę</a>
+          <% } else { %>
+            <% if (state.last && state.last.status === 'rejected') { %>
+              <div class="notice" style="margin-bottom:12px">Poprzednie zgłoszenie zostało odrzucone<%= state.last.reason ? ': ' + state.last.reason : '.' %> Możesz wysłać nowe.</div>
+            <% } %>
+            <form method="post" action="/panel/zgloszenie">
+              <div class="field">
+                <label for="about">Napisz kilka słów o sobie i swoich filmach (opcjonalnie)</label>
+                <textarea class="input" id="about" name="about" maxlength="800" placeholder="Np. jak często nagrywasz, jakie tryby pokazujesz…"></textarea>
+              </div>
+              <button class="btn btn--yellow" type="submit" <%= apply.ok ? '' : 'disabled' %>>Wyślij zgłoszenie</button>
+              <% if (!apply.ok) { %><p class="muted" style="margin-top:8px"><%= apply.reason %></p><% } %>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+  <% if (tickets.length) { %>
+  <div class="card">
+    <h3>Twoje rozmowy z administracją</h3>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Temat</th><th>Data</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      <% tickets.forEach(t => { %>
+        <tr>
+          <td><%= t.title %></td>
+          <td><%= fmtDate(t.createdAt) %></td>
+          <td><span class="tag tag--<%= t.status === 'open' ? 'green' : 'gray' %>"><%= t.status === 'open' ? 'Otwarta' : 'Zamknięta' %></span></td>
+          <td><a href="/panel/rozmowa/<%= t._id %>">Otwórz</a></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+  </div>
+  <% } %>
+</div>
+
+<%- include('partials/foot') %>

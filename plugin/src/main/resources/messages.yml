@@ -1,0 +1,52 @@
+# Wiadomości w formacie MiniMessage: https://docs.advntr.dev/minimessage/format.html
+# <prefix> wstawia prefiks z poniższego klucza.
+
+prefix: "<gradient:#8b5cf6:#ec4899><bold>Twórcy</bold></gradient> <dark_gray>»</dark_gray> "
+
+serwer-logowania: "<prefix><red>Najpierw się zaloguj."
+tylko-gracz: "<prefix><red>Ta komenda jest tylko dla graczy."
+blad: "<prefix><red>Coś poszło nie tak. Spróbuj ponownie za chwilę."
+
+pomoc:
+  - "<prefix><white>Wspieraj swojego ulubionego twórcę!"
+  - "<gray> /tworca <yellow><nick></yellow> <dark_gray>-</dark_gray> oddaj głos (tylko raz, nie da się go zmienić)"
+  - "<gray> /tworca top <dark_gray>-</dark_gray> ranking twórców"
+  - "<gray> /tworca info <yellow><nick></yellow> <dark_gray>-</dark_gray> informacje o twórcy"
+  - "<gray> Nagrywasz lub streamujesz? Wejdź na <click:open_url:'<strona>'><aqua><u><strona></u></aqua></click>"
+pomoc-glos: "<prefix><gray>Twój głos: <light_purple><tworca></light_purple>"
+pomoc-bez-glosu: "<prefix><gray>Nie oddałeś jeszcze głosu."
+
+nie-ma-tworcy: "<prefix><red>Nie ma twórcy o nicku <white><nick></white>."
+tworca-zawieszony: "<prefix><red>Ten twórca chwilowo nie przyjmuje głosów."
+nie-na-siebie: "<prefix><red>Nie możesz głosować na siebie."
+juz-glosowales: "<prefix><red>Już oddałeś głos na <white><tworca></white>. Głosu nie da się zmienić."
+zablokowany: "<prefix><red>Masz zablokowaną możliwość głosowania."
+za-malo-czasu: "<prefix><red>Musisz przegrać jeszcze <white><brakuje></white> min, żeby zagłosować."
+potwierdzenie:
+  - "<prefix><white>Na pewno chcesz oddać głos na <light_purple><bold><tworca></bold></light_purple>?"
+  - "<gray>Głos oddajesz tylko raz i <red>nie da się go zmienić</red>."
+  - "<click:run_command:'/tworca potwierdz'><hover:show_text:'<green>Kliknij, aby zagłosować'><green><bold>[ TAK ]</bold></green></hover></click>  <click:run_command:'/tworca anuluj'><hover:show_text:'<red>Anuluj'><red><bold>[ NIE ]</bold></red></hover></click>"
+brak-potwierdzenia: "<prefix><red>Nie masz nic do potwierdzenia. Wpisz <white>/tworca <nick></white>."
+anulowano: "<prefix><gray>Anulowano."
+ip-limit: "<prefix><red>Z tego połączenia oddano już głos."
+ip-tworcy: "<prefix><red>Nie możesz głosować z tego połączenia."
+vpn: "<prefix><red>Wyłącz VPN lub proxy, żeby zagłosować."
+glos-oddany: "<prefix><green>Dziękujemy! Oddałeś głos na <light_purple><bold><tworca></bold></light_purple>."
+
+top-naglowek: "<prefix><white><bold>Ranking twórców"
+top-linia: "<gray> <miejsce>. <white><nick></white> <dark_gray>-</dark_gray> <light_purple><glosy></light_purple> <gray>głosów <live>"
+top-live: "<red><bold>● LIVE</bold></red>"
+top-pusty: "<prefix><gray>Nie ma jeszcze żadnych twórców."
+info:
+  - "<prefix><white><bold><nick></bold> <live>"
+  - "<gray> Platforma: <white><platforma>"
+  - "<gray> Kanał: <click:open_url:'<link>'><aqua><u><link></u></aqua></click>"
+  - "<gray> Głosy: <light_purple><glosy>"
+  - "<click:suggest_command:'/tworca <nick>'><green>[ Kliknij, aby zagłosować ]</green></click>"
+
+polacz-uzycie: "<prefix><gray>Wygeneruj kod na <click:open_url:'<strona>'><aqua><u><strona></u></aqua></click> i wpisz <white>/tworcapolacz <kod></white>."
+polacz-zly-kod: "<prefix><red>Kod jest nieprawidłowy albo wygasł. Wygeneruj nowy na stronie."
+polacz-juz-masz: "<prefix><red>To konto Minecraft jest już połączone z kontem na stronie."
+polacz-konto-zajete: "<prefix><red>To konto na stronie ma już połączone inne konto Minecraft."
+polacz-ok: "<prefix><green>Połączono konto z <white><discord></white>! Wróć na stronę, żeby dokończyć."
+polacz-limit: "<prefix><red>Za dużo prób. Spróbuj ponownie za kilka minut."

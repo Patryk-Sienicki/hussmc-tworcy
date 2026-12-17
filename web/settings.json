@@ -1,0 +1,28 @@
+{
+  "payout": {
+    "minVotes": 30,
+    "tiers": [
+      { "from": 30,  "zl": 1.00, "wpln": 1.67 },
+      { "from": 60,  "zl": 1.15, "wpln": 1.90 },
+      { "from": 100, "zl": 1.30, "wpln": 2.20 }
+    ]
+  },
+  "milestones": [50, 100, 250, 500, 1000],
+  "alerts": { "burstCount": 10, "burstMinutes": 10 },
+  "live": { "checkEveryMinutes": 3, "tiktok": true, "youtube": true },
+  "webhookEvents": {
+    "liveStart": true,
+    "liveEnd": true,
+    "milestone": true,
+    "newCreator": true,
+    "monthlyRanking": true,
+    "newVote": true,
+    "accountLink": true,
+    "application": true,
+    "payout": true,
+    "suspicious": true,
+    "adminActions": true
+  },
+  "serverAddress": "hussmc.pl",
+  "mainSite": "https://hussmc.pl"
+}

@@ -1,0 +1,69 @@
+<%- include('../partials/head') %>
+<% const fmtDate = (d) => d ? new Date(d).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Warsaw' }) : '-'; %>
+<section class="page-head">
+  <div class="wrap">
+    <a class="muted" href="/admin">← Panel admina</a>
+    <h1 style="font-size:clamp(2rem,4vw,2.6rem)">Szukaj</h1>
+    <form method="get" action="/admin/szukaj" class="inline-form" style="max-width:560px">
+      <input class="input" name="q" value="<%= q %>" placeholder="Nick w grze, nazwa Discord albo ID" autofocus aria-label="Szukaj">
+      <button class="btn btn--sm" type="submit">Szukaj</button>
+    </form>
+  </div>
+</section>
+<div class="wrap" style="display:grid;gap:24px">
+  <div class="card">
+    <h3>Gracze (Minecraft)</h3>
+    <% if (!players.length) { %><p style="margin:0" class="muted"><%= q.length < 2 ? 'Wpisz co najmniej 2 znaki.' : 'Brak wyników.' %></p><% } else { %>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Nick</th><th>Czas gry</th><th>Głos</th><th>Konto na stronie</th><th>Akcje</th></tr></thead>
+      <tbody>
+      <% players.forEach(p => { %>
+        <tr>
+          <td><b><%= p.name || p._id %></b> <% if (p.voteBlocked) { %><span class="tag tag--red">blokada</span><% } %></td>
+          <td><%= Math.floor(num(p.playtime) / 60) %> min</td>
+          <td><%= p.votedFor ? p.votedFor + ' (' + fmtDate(p.votedAt) + ')' : '—' %></td>
+          <td><%= p.userId || '—' %></td>
+          <td class="actions">
+            <% if (p.votedFor) { %>
+              <form method="post" action="/admin/gracz/uniewaznij"><input type="hidden" name="gracz" value="<%= p._id %>"><button class="btn btn--red btn--sm" type="submit" data-confirm="Unieważnić głos?">Unieważnij głos</button></form>
+            <% } %>
+            <form method="post" action="/admin/gracz/blokada">
+              <input type="hidden" name="gracz" value="<%= p._id %>"><input type="hidden" name="wartosc" value="<%= p.voteBlocked ? '0' : '1' %>">
+              <button class="btn btn--ghost btn--sm" type="submit"><%= p.voteBlocked ? 'Odblokuj' : 'Zablokuj głosowanie' %></button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h3>Konta na stronie (Discord)</h3>
+    <% if (!users.length) { %><p style="margin:0" class="muted">Brak wyników.</p><% } else { %>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Discord</th><th>Minecraft</th><th>Platforma</th><th>Akcje</th></tr></thead>
+      <tbody>
+      <% users.forEach(u2 => { %>
+        <tr>
+          <td><img class="avatar avatar--sm" src="<%= avatarUrl(u2) %>" alt="" style="display:inline-block;vertical-align:middle"> <b><%= u2.username %></b><br><span class="muted"><%= u2._id %></span></td>
+          <td><%= u2.mcName || '—' %></td>
+          <td><% if (u2.social) { %><a href="<%= u2.social.url %>" target="_blank" rel="noopener"><%= PLATFORM_NAMES[u2.social.platform] %>: <%= u2.social.name %></a><% } else { %>—<% } %></td>
+          <td class="actions">
+            <% if (u2.mc) { %>
+              <a class="btn btn--ghost btn--sm" href="/admin/tworca/<%= encodeURIComponent(u2.mc) %>">Twórca?</a>
+              <form method="post" action="/admin/uzytkownik/<%= u2._id %>/rozlacz-mc"><button class="btn btn--ghost btn--sm" type="submit" data-confirm="Rozłączyć konto Minecraft?">Rozłącz MC</button></form>
+            <% } %>
+            <% if (u2.social) { %>
+              <form method="post" action="/admin/uzytkownik/<%= u2._id %>/reset-platformy"><button class="btn btn--ghost btn--sm" type="submit" data-confirm="Zresetować platformę?">Reset platformy</button></form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

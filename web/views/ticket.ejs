@@ -1,0 +1,129 @@
+<%- include('partials/head') %>
+<%
+  const isOwner = ticket.userId === user._id;
+  const zl = (v) => Number(v).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+  const fmtDate = (d) => new Date(d).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Warsaw' });
+%>
+<section class="page-head">
+  <div class="wrap">
+    <a href="<%= isOwner ? '/panel' : '/admin' %>" class="muted">← <%= isOwner ? 'Mój panel' : 'Panel admina' %></a>
+    <h1 style="font-size:clamp(1.8rem,3.5vw,2.4rem);margin-top:8px"><%= ticket.title %></h1>
+    <span class="tag tag--<%= ticket.status === 'open' ? 'green' : 'gray' %>"><%= ticket.status === 'open' ? 'Otwarta' : 'Zamknięta' %></span>
+    <% if (ticket.discordChannelId) { %><span class="tag tag--purple">Połączona z Discordem</span><% } %>
+  </div>
+</section>
+
+<div class="wrap ticket">
+  <div class="card chat" id="chat"
+       data-ticket="<%= ticket._id %>" data-me="<%= user._id %>"
+       data-last="<%= messages.length ? messages[messages.length - 1].createdAt.toISOString() : '' %>">
+    <div class="chat__head">
+      <img class="avatar" src="<%= owner ? avatarUrl(owner) : '' %>" alt="" width="38" height="38">
+      <div>
+        <b><%= owner ? displayName(owner) : 'Twórca' %></b><br>
+        <span class="muted">Wiadomości widać tu i na Discordzie</span>
+      </div>
+    </div>
+    <div class="chat__list" id="chat-list" aria-live="polite">
+      <% messages.forEach(m => { %>
+        <div class="msg <%= m.system ? 'msg--system' : m.authorId === user._id ? 'msg--mine' : m.staff ? 'msg--staff' : '' %>" data-id="<%= m._id %>">
+          <% if (!m.system) { %><img class="avatar avatar--sm" src="<%= m.authorAvatar || 'https://cdn.discordapp.com/embed/avatars/0.png' %>" alt="" width="30" height="30"><% } %>
+          <div class="msg__body">
+            <% if (!m.system) { %>
+              <div class="msg__meta"><%= m.authorName %><% if (m.staff) { %> <span class="tag tag--yellow" style="padding:0 7px">Administracja</span><% } %>
+                <span class="src <%= m.source === 'discord' ? 'src--discord' : '' %>"><%= m.source === 'discord' ? 'Discord' : 'strona' %></span>
+                <span><%= fmtDate(m.createdAt) %></span></div>
+            <% } %>
+            <div class="msg__text"><%= m.content %></div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+    <% if (ticket.status === 'open') { %>
+      <form class="chat__form" id="chat-form">
+        <textarea class="input" name="content" maxlength="1800" rows="2" placeholder="Napisz wiadomość… (Enter wysyła, Shift+Enter nowa linia)" required aria-label="Wiadomość"></textarea>
+        <button class="btn" type="submit">Wyślij</button>
+      </form>
+    <% } else { %>
+      <div class="chat__closed">🔒 Rozmowa zamknięta</div>
+    <% } %>
+  </div>
+
+  <aside style="display:grid;gap:20px">
+    <% if (payout) { %>
+      <div class="card card--tight">
+        <span class="eyebrow eyebrow--yellow">Wypłata</span>
+        <dl class="kv">
+          <dt>Głosy</dt><dd><%= payout.votes %></dd>
+          <dt>Stawka</dt><dd>od <%= payout.tierFrom %> głosów</dd>
+          <dt>Status</dt><dd><%= STATUS_NAMES[payout.status] %></dd>
+          <% if (payout.currency) { %><dt>Kwota</dt><dd><%= payout.currency === 'zl' ? zl(payout.amount) : payout.amount.toLocaleString('pl-PL') + ' wPLN' %></dd><% } %>
+          <% if (payout.note) { %><dt>Notatka</dt><dd><%= payout.note %></dd><% } %>
+        </dl>
+
+        <% if (payout.status === 'awaiting_currency' && isOwner) { %>
+          <form method="post" action="/panel/wyplata/<%= payout._id %>/waluta" style="margin-top:16px" id="currency-form">
+            <p class="label">Wybierz, jak chcesz dostać wypłatę:</p>
+            <div class="choice">
+              <input type="radio" name="currency" value="zl" id="cur-zl" required>
+              <label for="cur-zl"><span class="big"><%= zl(payout.quoteZl) %></span>przelew</label>
+              <input type="radio" name="currency" value="wpln" id="cur-wpln">
+              <label for="cur-wpln"><span class="big"><%= payout.quoteWpln.toLocaleString('pl-PL') %></span>wPLN w grze</label>
+            </div>
+            <label class="check hidden" id="adult-check" style="margin-top:14px">
+              <input type="checkbox" name="adult">
+              <span>Jestem pełnoletni albo mam zgodę rodzica lub opiekuna na wypłatę.</span>
+            </label>
+            <button class="btn btn--yellow btn--block" type="submit" style="margin-top:14px">Potwierdź wybór</button>
+          </form>
+        <% } %>
+
+        <% if (isAdmin && ['awaiting_currency', 'pending'].includes(payout.status)) { %>
+          <hr style="border:0;border-top:3px solid var(--section);margin:18px 0">
+          <p class="label">Administracja</p>
+          <% if (payout.status === 'pending') { %>
+            <form method="post" action="/admin/wyplata/<%= payout._id %>/wyplacono" style="margin-bottom:10px">
+              <input class="input" name="notatka" placeholder="Notatka (opcjonalnie)" style="margin-bottom:8px">
+              <button class="btn btn--green btn--block" type="submit" data-confirm="Oznaczyć jako wypłacone? Głosy zostaną odjęte na stałe.">✅ Wypłacono</button>
+            </form>
+          <% } %>
+          <form method="post" action="/admin/wyplata/<%= payout._id %>/odrzuc">
+            <input class="input" name="powod" placeholder="Powód odrzucenia" style="margin-bottom:8px">
+            <button class="btn btn--red btn--block btn--sm" type="submit" data-confirm="Odrzucić wypłatę? Głosy wrócą do puli.">Odrzuć</button>
+          </form>
+        <% } %>
+      </div>
+    <% } %>
+
+    <% if (application) { %>
+      <div class="card card--tight">
+        <span class="eyebrow eyebrow--blue">Zgłoszenie</span>
+        <dl class="kv">
+          <dt>Nick</dt><dd><%= application.mcName %></dd>
+          <dt>Platforma</dt><dd><a href="<%= application.social.url %>" target="_blank" rel="noopener"><%= PLATFORM_NAMES[application.social.platform] %>: <%= application.social.name %></a></dd>
+          <dt>Obserwujący</dt><dd><%= application.social.followers != null ? application.social.followers.toLocaleString('pl-PL') : '—' %></dd>
+          <dt>Weryfikacja</dt><dd><%= application.social.verifiedVia === 'oauth' ? 'logowanie' : 'kod w opisie' %></dd>
+          <dt>Status</dt><dd><%= { pending: 'Czeka', accepted: 'Zaakceptowane', rejected: 'Odrzucone' }[application.status] %></dd>
+        </dl>
+        <% if (application.about) { %><p style="margin:12px 0 0;white-space:pre-wrap"><%= application.about %></p><% } %>
+        <% if (isAdmin && application.status === 'pending') { %>
+          <hr style="border:0;border-top:3px solid var(--section);margin:18px 0">
+          <form method="post" action="/admin/zgloszenie/<%= application._id %>/akceptuj" style="margin-bottom:10px">
+            <button class="btn btn--green btn--block" type="submit">✅ Akceptuj</button>
+          </form>
+          <form method="post" action="/admin/zgloszenie/<%= application._id %>/odrzuc">
+            <input class="input" name="powod" placeholder="Powód (zobaczy go kandydat)" style="margin-bottom:8px">
+            <button class="btn btn--red btn--block btn--sm" type="submit" data-confirm="Odrzucić zgłoszenie?">Odrzuć</button>
+          </form>
+        <% } %>
+      </div>
+    <% } %>
+
+    <% if (isAdmin && ticket.status === 'open') { %>
+      <form method="post" action="/admin/rozmowa/<%= ticket._id %>/zamknij">
+        <button class="btn btn--ghost btn--block" type="submit" data-confirm="Zamknąć rozmowę? Kanał na Discordzie zostanie usunięty.">🔒 Zamknij rozmowę</button>
+      </form>
+    <% } %>
+  </aside>
+</div>
+<%- include('partials/foot') %>

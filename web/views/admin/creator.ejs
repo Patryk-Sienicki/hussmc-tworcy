@@ -1,0 +1,147 @@
+<%- include('../partials/head') %>
+<%
+  const fmtDate = (d) => d ? new Date(d).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Warsaw' }) : '-';
+  const zl = (v) => Number(v).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+  const key = encodeURIComponent(creator._id);
+  const pages = Math.max(1, Math.ceil(voteCount / perPage));
+%>
+<section class="page-head">
+  <div class="wrap page-head__row">
+    <img class="creator__skin" src="https://mc-heads.net/avatar/<%= encodeURIComponent(creator.name) %>/64" alt="" width="64" height="64">
+    <div>
+      <a class="muted" href="/admin?tab=tworcy">← Twórcy</a>
+      <h1 style="margin:0;font-size:clamp(2rem,4vw,2.6rem)"><%= creator.name %></h1>
+      <span class="tag tag--<%= creator.platform %>"><%= PLATFORM_NAMES[creator.platform] %></span>
+      <span class="tag tag--<%= creator.status === 'active' ? 'green' : 'red' %>"><%= creator.status === 'active' ? 'Aktywny' : 'Zawieszony' %></span>
+      <% if (creator.live && creator.live.active) { %><a class="tag tag--live" href="<%= creator.live.url %>" target="_blank" rel="noopener">● LIVE</a><% } %>
+    </div>
+  </div>
+</section>
+
+<div class="wrap" style="display:grid;gap:24px">
+  <div class="grid grid-4">
+    <div class="stat stat--pink"><div class="stat__label">Łącznie</div><div class="stat__value"><%= num(creator.votesTotal) %></div></div>
+    <div class="stat stat--purple"><div class="stat__label">Do wypłaty</div><div class="stat__value"><%= num(creator.votesAvailable) %></div></div>
+    <div class="stat stat--yellow"><div class="stat__label">W wypłacie</div><div class="stat__value"><%= num(creator.votesReserved) %></div></div>
+    <div class="stat stat--green"><div class="stat__label">Wypłacone</div><div class="stat__value"><%= num(creator.votesPaid) %></div></div>
+  </div>
+
+  <div class="grid grid-2" style="align-items:start">
+    <div class="card">
+      <h3>Dane</h3>
+      <dl class="kv">
+        <dt>Kanał</dt><dd><a href="<%= creator.url %>" target="_blank" rel="noopener"><%= creator.url %></a></dd>
+        <dt>Discord</dt><dd><%= user ? (user.username + ' (' + user._id + ')') : creator.userId %></dd>
+        <dt>W programie od</dt><dd><%= fmtDate(creator.createdAt) %></dd>
+        <dt>Czas gry</dt><dd><%= player ? Math.floor((player.playtime || 0) / 60) + ' min' : '—' %></dd>
+        <dt>Znane IP twórcy</dt><dd><%= player && player.ipHashes ? player.ipHashes.length : 0 %></dd>
+        <dt>Kamienie milowe</dt><dd><%= (creator.milestones || []).join(', ') || '—' %></dd>
+      </dl>
+      <% if (user) { %>
+        <div class="actions" style="margin-top:16px">
+          <form method="post" action="/admin/uzytkownik/<%= user._id %>/reset-platformy">
+            <button class="btn btn--ghost btn--sm" type="submit" data-confirm="Zresetować platformę? Twórca będzie mógł połączyć nowe konto TikTok/YouTube.">Reset platformy</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <h3>Głosy</h3>
+      <form method="post" action="/admin/tworca/<%= key %>/glosy" class="inline-form">
+        <select class="input" name="akcja" style="flex:0 0 auto" aria-label="Akcja">
+          <option value="usun">Usuń</option>
+          <option value="dodaj">Dodaj</option>
+          <option value="ustaw">Ustaw do wypłaty na</option>
+        </select>
+        <input class="input" type="number" name="ilosc" min="0" value="30" required aria-label="Ilość" style="max-width:110px">
+        <button class="btn btn--sm" type="submit">Zapisz</button>
+      </form>
+      <p class="muted" style="margin-top:8px">Działa na głosach do wypłaty (i łącznej liczbie). Zarezerwowanych w otwartej wypłacie nie rusza.</p>
+
+      <hr style="border:0;border-top:3px solid var(--section);margin:18px 0">
+      <form method="post" action="/admin/tworca/<%= key %>/status">
+        <input type="hidden" name="status" value="<%= creator.status === 'active' ? 'suspended' : 'active' %>">
+        <button class="btn btn--<%= creator.status === 'active' ? 'yellow' : 'green' %> btn--sm" type="submit">
+          <%= creator.status === 'active' ? '⏸️ Zawieś (wstrzymaj głosy)' : '▶️ Odwieś' %>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Wypłaty</h3>
+    <% if (!payouts.length) { %><p style="margin:0">Brak wypłat.</p><% } else { %>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Data</th><th>Głosy</th><th>Kwota</th><th>Status</th><th>Obsłużył</th><th></th></tr></thead>
+      <tbody>
+      <% payouts.forEach(p => { %>
+        <tr>
+          <td><%= fmtDate(p.createdAt) %></td>
+          <td><%= p.votes %></td>
+          <td><%= p.currency === 'zl' ? zl(p.amount) : p.currency === 'wpln' ? p.amount + ' wPLN' : '—' %></td>
+          <td><%= STATUS_NAMES[p.status] %></td>
+          <td><%= p.handledBy || '—' %></td>
+          <td><a href="/panel/rozmowa/<%= p.ticketId %>">Rozmowa</a></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h3>Kto głosował <span class="muted">(<%= voteCount %>)</span></h3>
+    <p class="muted">⚠️ oznacza podsieć, z której było więcej głosów na tego twórcę. Unieważniony gracz może zagłosować ponownie, chyba że zaznaczysz blokadę.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Data</th><th>Gracz</th><th>Flagi</th><th></th></tr></thead>
+      <tbody>
+      <% votes.forEach(v => { %>
+        <tr>
+          <td><%= fmtDate(v.createdAt) %></td>
+          <td><b><%= v.voterName %></b></td>
+          <td>
+            <% if (dupSubnets.has(v.subnetHash)) { %><span class="tag tag--yellow">⚠️ ta sama podsieć</span><% } %>
+            <% (v.flags || []).forEach(f => { %><span class="tag tag--red"><%= f %></span><% }) %>
+          </td>
+          <td>
+            <form method="post" action="/admin/gracz/uniewaznij" class="inline-form" style="flex-wrap:nowrap">
+              <input type="hidden" name="gracz" value="<%= v.voter %>">
+              <label class="check" style="font-size:.85rem"><input type="checkbox" name="blokuj">blokuj</label>
+              <button class="btn btn--red btn--sm" type="submit" data-confirm="Unieważnić głos <%= v.voterName %>?">Unieważnij</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+    <% if (pages > 1) { %>
+      <div class="actions" style="margin-top:14px">
+        <% if (pageNo > 1) { %><a class="btn btn--ghost btn--sm" href="?strona=<%= pageNo - 1 %>">← Nowsze</a><% } %>
+        <span class="muted" style="align-self:center">Strona <%= pageNo %> z <%= pages %></span>
+        <% if (pageNo < pages) { %><a class="btn btn--ghost btn--sm" href="?strona=<%= pageNo + 1 %>">Starsze →</a><% } %>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="card danger-zone">
+    <h3>Strefa niebezpieczna</h3>
+    <div class="grid grid-2">
+      <form method="post" action="/admin/tworca/<%= key %>/reset">
+        <p class="label">Wyzeruj statystyki (głosy łącznie, do wypłaty, wypłacone)</p>
+        <div class="inline-form">
+          <input class="input" name="potwierdz" placeholder="Wpisz: <%= creator._id %>" required autocomplete="off">
+          <button class="btn btn--red btn--sm" type="submit">Reset</button>
+        </div>
+      </form>
+      <form method="post" action="/admin/tworca/<%= key %>/usun">
+        <p class="label">Usuń twórcę z programu (głosy graczy zostają w historii)</p>
+        <div class="inline-form">
+          <input class="input" name="potwierdz" placeholder="Wpisz: <%= creator._id %>" required autocomplete="off">
+          <button class="btn btn--red btn--sm" type="submit">Usuń</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

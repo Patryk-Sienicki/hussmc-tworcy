@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title + ' – ' : '' %>Twórcy HussMC.PL</title>
+  <meta name="description" content="Program twórców HussMC.PL – nagrywaj, streamuj i zdobywaj nagrody za graczy, których przyprowadzisz.">
+  <meta name="theme-color" content="#E6E9FF">
+  <link rel="icon" href="https://hussmc.pl/img/logo-small.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css?v=1">
+</head>
+<body>
+<% const u = locals.user; const admin = locals.isAdmin; const p = locals.path || ''; %>
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__logo" href="/" aria-label="Twórcy HussMC – start">
+      <img src="https://hussmc.pl/img/logo-small.webp" alt="HussMC.PL" width="92" height="46">
+      <span>Twórcy</span>
+    </a>
+    <nav aria-label="Główna nawigacja">
+      <a href="/#jak-to-dziala">Jak to działa</a>
+      <a href="/#tworcy">Twórcy</a>
+      <% if (u) { %><a href="/panel" <%- p.startsWith('/panel') ? 'aria-current="page"' : '' %>>Mój panel</a><% } %>
+      <% if (admin) { %><a href="/admin" <%- p.startsWith('/admin') ? 'aria-current="page"' : '' %>>Admin</a><% } %>
+      <a href="<%= locals.config ? locals.config.settings.mainSite : 'https://hussmc.pl' %>">HussMC.PL</a>
+    </nav>
+    <div class="topbar__user">
+      <% if (u) { %>
+        <img class="avatar" src="<%= locals.avatarUrl(u) %>" alt="" width="38" height="38">
+        <form method="post" action="/auth/logout"><button class="btn btn--ghost btn--sm" type="submit">Wyloguj</button></form>
+      <% } else { %>
+        <a class="btn btn--discord btn--sm" href="/auth/discord"><%- include('icon-discord') %>Zaloguj</a>
+      <% } %>
+    </div>
+  </div>
+</header>
+<% if (locals.flash) { %>
+  <div class="flash flash--<%= locals.flash.type %>" role="status"><%= locals.flash.type === 'success' ? '✅' : '⚠️' %> <%= locals.flash.text %></div>
+<% } %>
+<main>

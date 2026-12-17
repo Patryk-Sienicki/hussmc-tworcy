@@ -1,0 +1,40 @@
+# ============================================================
+#  HussMC - Tworcy (plugin Velocity)
+#  Plugin zapisuje dane do MongoDB. Strona tworca.hussmc.pl
+#  korzysta z tej samej bazy (wypłaty, webhooki, live, Discord).
+# ============================================================
+
+mongodb:
+  # Ten sam adres i baza co w pliku .env strony
+  uri: "mongodb://localhost:27017"
+  baza: "tworcy"
+
+# Serwery logowania (Wasz plugin autoryzacji). Na tych serwerach:
+#  - komendy /tworca, /tworcapolacz i /admintworca są zablokowane
+#    (ktoś niezalogowany mógłby podszyć się pod cudzy nick),
+#  - czas gry się nie liczy,
+#  - adres IP nie trafia do historii gracza.
+serwery-logowania:
+  - "auth"
+  - "login"
+
+glosowanie:
+  # Ile minut trzeba przegrać (poza serwerami logowania), żeby móc zagłosować
+  minimalny-czas-gry-minuty: 30
+  # Ile głosów może paść z jednego adresu IP
+  limit-glosow-na-ip: 1
+  # Blokuj głosy z adresów IP, z których kiedykolwiek grał twórca
+  blokuj-ip-tworcy: true
+  # Dodatkowo limit na podsieć (/24 IPv4, /48 IPv6). Może blokować graczy od tego samego operatora.
+  blokuj-podsiec: false
+  # Czas na kliknięcie [TAK] po wpisaniu /tworca <nick>
+  potwierdzenie-sekundy: 30
+  # Wykrywanie VPN/proxy przez proxycheck.io (bez klucza ok. 100 zapytań dziennie)
+  vpn:
+    wlaczone: false
+    klucz-proxycheck: ""
+    # Gdy API nie odpowiada: true = przepuść głos, false = odrzuć
+    przepusc-przy-bledzie: true
+
+# Adres strony pokazywany graczom w wiadomościach
+strona: "https://tworca.hussmc.pl"

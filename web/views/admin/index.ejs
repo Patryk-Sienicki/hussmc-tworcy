@@ -1,0 +1,168 @@
+<%- include('../partials/head') %>
+<%
+  const fmtDate = (d) => d ? new Date(d).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Warsaw' }) : '-';
+  const zl = (v) => Number(v).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+  const tabs = [
+    ['start', 'Start', 0], ['zgloszenia', 'Zgłoszenia', applications.length], ['wyplaty', 'Wypłaty', payouts.length],
+    ['tworcy', 'Twórcy', 0], ['alerty', 'Alerty', 0], ['historia', 'Historia', 0],
+  ];
+%>
+<section class="page-head">
+  <div class="wrap page-head__row">
+    <div>
+      <span class="eyebrow eyebrow--purple">Administracja</span>
+      <h1 style="margin:0;font-size:clamp(2rem,4vw,2.6rem)">Panel twórców</h1>
+    </div>
+    <form method="get" action="/admin/szukaj" class="inline-form" style="margin-left:auto;min-width:min(100%,360px)">
+      <input class="input" name="q" placeholder="Szukaj gracza, nicku Discord…" aria-label="Szukaj">
+      <button class="btn btn--sm" type="submit">Szukaj</button>
+    </form>
+  </div>
+</section>
+
+<div class="wrap">
+  <nav class="tabs" aria-label="Sekcje">
+    <% tabs.forEach(([key, label, count]) => { %>
+      <a href="/admin?tab=<%= key %>" <%- tab === key ? 'aria-current="page"' : '' %>><%= label %><% if (count) { %><span class="count"><%= count %></span><% } %></a>
+    <% }) %>
+  </nav>
+
+  <% if (tab === 'start') { %>
+    <div class="grid grid-4" style="margin-bottom:24px">
+      <div class="stat stat--purple"><div class="stat__label">Głosy łącznie</div><div class="stat__value"><%= stats.votes %></div></div>
+      <div class="stat stat--pink"><div class="stat__label">Głosy 24h</div><div class="stat__value"><%= stats.votes24h %></div></div>
+      <div class="stat stat--yellow"><div class="stat__label">Twórcy</div><div class="stat__value"><%= creators.length %></div></div>
+      <div class="stat stat--green"><div class="stat__label">Wypłacono zł</div><div class="stat__value" style="font-size:1.8rem"><%= zl(stats.paidZl) %></div></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Do zrobienia</h3>
+        <ul style="margin:0;padding-left:20px;font-weight:700">
+          <li><a href="/admin?tab=zgloszenia"><%= applications.length %> zgłoszeń</a> czeka na decyzję</li>
+          <li><a href="/admin?tab=wyplaty"><%= payouts.length %> wypłat</a> w toku</li>
+          <li><a href="/admin?tab=alerty"><%= alerts.length %> ostatnich alertów</a></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Komendy w grze</h3>
+        <p class="muted" style="margin:0">Te same akcje masz w grze: <b>/admintworca</b> (uprawnienie <code>tworcy.admin</code>).</p>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (tab === 'zgloszenia') { %>
+    <div class="card">
+      <% if (!applications.length) { %><p style="margin:0">Brak zgłoszeń do rozpatrzenia. 🎉</p><% } else { %>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Nick</th><th>Discord</th><th>Platforma</th><th>Obserwujący</th><th>Data</th><th></th></tr></thead>
+        <tbody>
+        <% applications.forEach(a => { %>
+          <tr>
+            <td><b><%= a.mcName %></b></td>
+            <td><%= a.discordName %></td>
+            <td><span class="tag tag--<%= a.social.platform %>"><%= PLATFORM_NAMES[a.social.platform] %></span> <a href="<%= a.social.url %>" target="_blank" rel="noopener"><%= a.social.name %></a></td>
+            <td><%= a.social.followers != null ? a.social.followers.toLocaleString('pl-PL') : '—' %></td>
+            <td><%= fmtDate(a.createdAt) %></td>
+            <td class="actions">
+              <a class="btn btn--ghost btn--sm" href="/panel/rozmowa/<%= a.ticketId %>">Rozmowa</a>
+              <form method="post" action="/admin/zgloszenie/<%= a._id %>/akceptuj"><button class="btn btn--green btn--sm" type="submit">Akceptuj</button></form>
+            </td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+      <% } %>
+    </div>
+  <% } %>
+
+  <% if (tab === 'wyplaty') { %>
+    <div class="card">
+      <% if (!payouts.length) { %><p style="margin:0">Brak otwartych wypłat.</p><% } else { %>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Twórca</th><th>Głosy</th><th>Kwota</th><th>Status</th><th>Data</th><th></th></tr></thead>
+        <tbody>
+        <% payouts.forEach(p => { %>
+          <tr>
+            <td><a href="/admin/tworca/<%= encodeURIComponent(p.creator) %>"><%= p.creatorName %></a></td>
+            <td><%= p.votes %></td>
+            <td><%= p.currency === 'zl' ? zl(p.amount) : p.currency === 'wpln' ? p.amount.toLocaleString('pl-PL') + ' wPLN' : zl(p.quoteZl) + ' / ' + p.quoteWpln + ' wPLN' %></td>
+            <td><span class="tag tag--<%= p.status === 'pending' ? 'blue' : 'yellow' %>"><%= STATUS_NAMES[p.status] %></span></td>
+            <td><%= fmtDate(p.createdAt) %></td>
+            <td class="actions">
+              <a class="btn btn--ghost btn--sm" href="/panel/rozmowa/<%= p.ticketId %>">Rozmowa</a>
+              <% if (p.status === 'pending') { %>
+                <form method="post" action="/admin/wyplata/<%= p._id %>/wyplacono"><button class="btn btn--green btn--sm" type="submit" data-confirm="Oznaczyć jako wypłacone?">Wypłacono</button></form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+      <% } %>
+    </div>
+  <% } %>
+
+  <% if (tab === 'tworcy') { %>
+    <div class="card">
+      <% if (!creators.length) { %><p style="margin:0">Nie ma jeszcze twórców.</p><% } else { %>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Twórca</th><th>Platforma</th><th>Łącznie</th><th>Do wypłaty</th><th>Wypłacone</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        <% creators.forEach(c => { %>
+          <tr>
+            <td><b><%= c.name %></b> <% if (c.live && c.live.active) { %><span class="tag tag--live">LIVE</span><% } %></td>
+            <td><span class="tag tag--<%= c.platform %>"><%= PLATFORM_NAMES[c.platform] %></span></td>
+            <td><%= num(c.votesTotal) %></td>
+            <td><%= num(c.votesAvailable) %><% if (num(c.votesReserved)) { %> <span class="muted">(+<%= num(c.votesReserved) %> w wypłacie)</span><% } %></td>
+            <td><%= num(c.votesPaid) %></td>
+            <td><span class="tag tag--<%= c.status === 'active' ? 'green' : 'red' %>"><%= c.status === 'active' ? 'Aktywny' : 'Zawieszony' %></span></td>
+            <td><a class="btn btn--ghost btn--sm" href="/admin/tworca/<%= encodeURIComponent(c._id) %>">Zarządzaj</a></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+      <% } %>
+    </div>
+  <% } %>
+
+  <% if (tab === 'alerty') { %>
+    <div class="card">
+      <% if (!alerts.length) { %><p style="margin:0">Brak alertów.</p><% } else { %>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Data</th><th>Twórca</th><th>Typ</th><th>Szczegóły</th></tr></thead>
+        <tbody>
+        <% alerts.forEach(a => { %>
+          <tr>
+            <td><%= fmtDate(a.createdAt) %></td>
+            <td><a href="/admin/tworca/<%= encodeURIComponent(a.creator) %>"><%= a.creatorName %></a></td>
+            <td><span class="tag tag--<%= a.type === 'burst' ? 'red' : 'yellow' %>"><%= a.type === 'burst' ? 'Nagły wzrost' : 'Flagi' %></span></td>
+            <td><%= a.details %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+      <% } %>
+    </div>
+  <% } %>
+
+  <% if (tab === 'historia') { %>
+    <div class="card">
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Data</th><th>Kto</th><th>Skąd</th><th>Akcja</th><th>Cel</th><th>Szczegóły</th></tr></thead>
+        <tbody>
+        <% auditLog.forEach(a => { %>
+          <tr>
+            <td><%= fmtDate(a.createdAt) %></td>
+            <td><%= a.actor %></td>
+            <td><span class="tag tag--gray"><%= { web: 'strona', game: 'gra', discord: 'Discord' }[a.source] || a.source %></span></td>
+            <td><code><%= a.action %></code></td>
+            <td><%= a.target %></td>
+            <td class="muted"><%= a.details %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>
