@@ -21,8 +21,8 @@
         <tr>
           <td><b><%= p.name || p._id %></b> <% if (p.voteBlocked) { %><span class="tag tag--red">blokada</span><% } %></td>
           <td><%= Math.floor(num(p.playtime) / 60) %> min</td>
-          <td><%= p.votedFor ? p.votedFor + ' (' + fmtDate(p.votedAt) + ')' : '—' %></td>
-          <td><%= p.userId || '—' %></td>
+          <td><%= p.votedFor ? p.votedFor + ' (' + fmtDate(p.votedAt) + ')' : '-' %></td>
+          <td><%= p.userId || '-' %></td>
           <td class="actions">
             <% if (p.votedFor) { %>
               <form method="post" action="/admin/gracz/uniewaznij"><input type="hidden" name="gracz" value="<%= p._id %>"><button class="btn btn--red btn--sm" type="submit" data-confirm="Unieważnić głos?">Unieważnij głos</button></form>
@@ -48,8 +48,8 @@
       <% users.forEach(u2 => { %>
         <tr>
           <td><img class="avatar avatar--sm" src="<%= avatarUrl(u2) %>" alt="" style="display:inline-block;vertical-align:middle"> <b><%= u2.username %></b><br><span class="muted"><%= u2._id %></span></td>
-          <td><%= u2.mcName || '—' %></td>
-          <td><% if (u2.social) { %><a href="<%= u2.social.url %>" target="_blank" rel="noopener"><%= PLATFORM_NAMES[u2.social.platform] %>: <%= u2.social.name %></a><% } else { %>—<% } %></td>
+          <td><%= u2.mcName || '-' %></td>
+          <td><% if (u2.social) { %><a href="<%= u2.social.url %>" target="_blank" rel="noopener"><%= PLATFORM_NAMES[u2.social.platform] %>: <%= u2.social.name %></a><% } else { %>-<% } %></td>
           <td class="actions">
             <% if (u2.mc) { %>
               <a class="btn btn--ghost btn--sm" href="/admin/tworca/<%= encodeURIComponent(u2.mc) %>">Twórca?</a>

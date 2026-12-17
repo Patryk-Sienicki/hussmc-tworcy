@@ -28,7 +28,7 @@
 
 <% if (creator) { %>
   <% if (creator.status !== 'active') { %>
-    <div class="notice">⏸️ Twoje konto twórcy jest zawieszone – gracze nie mogą teraz na Ciebie głosować. Napisz do administracji na Discordzie.</div>
+    <div class="notice">⏸️ Twoje konto twórcy jest zawieszone, więc gracze nie mogą teraz na Ciebie głosować. Napisz do administracji na Discordzie.</div>
   <% } %>
 
   <div class="grid grid-4">
@@ -97,7 +97,7 @@
           <tr>
             <td><%= fmtDate(p.createdAt) %></td>
             <td><%= p.votes %></td>
-            <td><%= p.currency === 'zl' ? zl(p.amount) : p.currency === 'wpln' ? p.amount.toLocaleString('pl-PL') + ' wPLN' : '—' %></td>
+            <td><%= p.currency === 'zl' ? zl(p.amount) : p.currency === 'wpln' ? p.amount.toLocaleString('pl-PL') + ' wPLN' : '-' %></td>
             <td><span class="tag tag--<%= statusTag[p.status] %>"><%= STATUS_NAMES[p.status] %></span></td>
             <td><% if (p.ticketId) { %><a href="/panel/rozmowa/<%= p.ticketId %>">Rozmowa</a><% } %></td>
           </tr>

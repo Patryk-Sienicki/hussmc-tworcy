@@ -73,7 +73,7 @@
     <div class="section__head">
       <span class="eyebrow">Jak to działa</span>
       <h2>Cztery kroki do pierwszej wypłaty</h2>
-      <p>Wszystko załatwisz tutaj – bez pisania do nikogo.</p>
+      <p>Wszystko załatwisz tutaj, bez pisania do nikogo.</p>
     </div>
     <div class="grid grid-4">
       <div class="card step reveal"><div class="step__num">1</div><h3>Zaloguj się</h3><p>Przez Discorda, jednym kliknięciem.</p></div>
@@ -94,7 +94,7 @@
     <div class="grid grid-3">
       <% tiers.forEach((t, i) => { const next = tiers[i + 1]; %>
         <div class="card tier reveal <%= i === tiers.length - 1 ? 'tier--best' : '' %>">
-          <div class="tier__from"><%= t.from %><%= next ? '–' + (next.from - 1) : '+' %></div>
+          <div class="tier__from"><%= t.from %><%= next ? '-' + (next.from - 1) : '+' %></div>
           <div class="tier__label">głosów w wypłacie</div>
           <div class="tier__rates">
             <span class="tag tag--green"><%= t.zl.toFixed(2).replace('.', ',') %> zł / głos</span>
@@ -162,9 +162,9 @@
       <details><summary>Kto może zostać twórcą?</summary><p>Każdy, kto nagrywa albo streamuje HussMC na TikToku lub YouTube. Łączysz jedno konto (TikTok albo YouTube), a administracja sprawdza zgłoszenie.</p></details>
       <details><summary>Jak gracze na mnie głosują?</summary><p>Wpisują w grze <b>/tworca Twój-nick</b>. Każde konto głosuje tylko raz i nie może zmienić głosu. Żeby zagłosować, trzeba przegrać na serwerze co najmniej 30 minut.</p></details>
       <details><summary>Czy mogę zagłosować na siebie z drugiego konta?</summary><p>Nie. Głosy z tego samego połączenia, z Twojego IP i z VPN są blokowane, a podejrzane głosy sprawdza administracja. Za oszukiwanie twórca traci głosy i miejsce w programie.</p></details>
-      <details><summary>Ile mogę dostać?</summary><p>Minimum do wypłaty to <%= minVotes %> głosów. Stawki rosną z liczbą głosów w jednej wypłacie – zobacz sekcję „Stawki”.</p></details>
-      <details><summary>Jestem niepełnoletni. Mogę wypłacić złotówki?</summary><p>Tak, ale tylko za zgodą rodzica albo opiekuna. Bez tego wybierz wPLN – trafią na Twoje konto w grze.</p></details>
-      <details><summary>Gdzie rozmawiam z administracją?</summary><p>Przy zgłoszeniu i każdej wypłacie otwiera się rozmowa. Możesz pisać tutaj na stronie albo na naszym Discordzie – wiadomości widać w obu miejscach.</p></details>
+      <details><summary>Ile mogę dostać?</summary><p>Minimum do wypłaty to <%= minVotes %> głosów. Stawki rosną z liczbą głosów w jednej wypłacie. Zobacz sekcję „Stawki”.</p></details>
+      <details><summary>Jestem niepełnoletni. Mogę wypłacić złotówki?</summary><p>Tak, ale tylko za zgodą rodzica albo opiekuna. Bez tego wybierz wPLN, które trafią na Twoje konto w grze.</p></details>
+      <details><summary>Gdzie rozmawiam z administracją?</summary><p>Przy zgłoszeniu i każdej wypłacie otwiera się rozmowa. Możesz pisać tutaj na stronie albo na naszym Discordzie, a wiadomości widać w obu miejscach.</p></details>
     </div>
   </div>
 </section>

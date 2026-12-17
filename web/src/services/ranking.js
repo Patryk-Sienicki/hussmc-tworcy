@@ -42,9 +42,9 @@ async function maybePost() {
   if (!top.length) return;
   const medals = ['🥇', '🥈', '🥉'];
   sendWebhook('public', 'monthlyRanking', {
-    title: `🏆 Ranking twórców — ${MONTHS[start.getMonth()]} ${start.getFullYear()}`,
+    title: `🏆 Ranking twórców: ${MONTHS[start.getMonth()]} ${start.getFullYear()}`,
     color: 'yellow',
-    description: top.map((t, i) => `${medals[i] ?? `**${i + 1}.**`} ${md(t.name)} — ${t.votes} głosów`).join('\n'),
+    description: top.map((t, i) => `${medals[i] ?? `**${i + 1}.**`} ${md(t.name)}: ${t.votes} głosów`).join('\n'),
   });
 }
 

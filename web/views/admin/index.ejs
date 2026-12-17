@@ -61,7 +61,7 @@
             <td><b><%= a.mcName %></b></td>
             <td><%= a.discordName %></td>
             <td><span class="tag tag--<%= a.social.platform %>"><%= PLATFORM_NAMES[a.social.platform] %></span> <a href="<%= a.social.url %>" target="_blank" rel="noopener"><%= a.social.name %></a></td>
-            <td><%= a.social.followers != null ? a.social.followers.toLocaleString('pl-PL') : '—' %></td>
+            <td><%= a.social.followers != null ? a.social.followers.toLocaleString('pl-PL') : '-' %></td>
             <td><%= fmtDate(a.createdAt) %></td>
             <td class="actions">
               <a class="btn btn--ghost btn--sm" href="/panel/rozmowa/<%= a.ticketId %>">Rozmowa</a>

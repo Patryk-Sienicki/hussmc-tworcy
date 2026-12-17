@@ -52,7 +52,7 @@ export async function createApplication(user, about) {
       text: `Nowe zgłoszenie do programu twórców. Nick: ${user.mcName}, ${PLATFORM_NAMES[s.platform]}: ${s.url} (obserwujący: ${followers}). Administracja odpowie tutaj.`,
       fields: [
         ['Nick w grze', user.mcName],
-        ['Platforma', `${PLATFORM_NAMES[s.platform]} — ${s.url}`],
+        ['Platforma', `${PLATFORM_NAMES[s.platform]}: ${s.url}`],
         ['Obserwujący', followers],
         ['Weryfikacja konta', s.verifiedVia === 'oauth' ? 'logowanie (OAuth) ✅' : 'kod w bio ✅'],
         ['O sobie', app.about || '-'],

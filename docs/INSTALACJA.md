@@ -1,11 +1,11 @@
-# HussMC – Program Twórców
+# HussMC: Program Twórców
 
 Dwie części, które korzystają z jednej bazy MongoDB:
 
 | Część | Co robi |
 |---|---|
-| **plugin/** – plugin Velocity (`HussMC-Tworca.jar`) | `/tworca <nick>` z zabezpieczeniami, czas gry, łączenie konta (`/tworcapolacz <kod>`), `/admintworca` |
-| **web/** – strona `tworca.hussmc.pl` (Node.js) | logowanie przez Discord, łączenie TikTok/YouTube, zgłoszenia, wypłaty, panel admina, bot Discord (kanały + synchronizacja rozmów), webhooki, wykrywanie live, ranking miesięczny |
+| **plugin/**: plugin Velocity (`HussMC-Tworca.jar`) | `/tworca <nick>` z zabezpieczeniami, czas gry, łączenie konta (`/tworcapolacz <kod>`), `/admintworca` |
+| **web/**: strona `tworca.hussmc.pl` (Node.js) | logowanie przez Discord, łączenie TikTok/YouTube, zgłoszenia, wypłaty, panel admina, bot Discord (kanały + synchronizacja rozmów), webhooki, wykrywanie live, ranking miesięczny |
 
 ```
 Gracz w grze ──► plugin Velocity ──┐
@@ -29,8 +29,8 @@ Wymagania: Velocity 3.4+ (działa też na 3.5 i 4.x), Java 17+.
 
 1. Wrzuć `HussMC-Tworca.jar` do `plugins/` i uruchom proxy raz.
 2. Uzupełnij `plugins/hussmc-tworca/config.yml`:
-   - `mongodb.uri` i `mongodb.baza` – **te same** co w `.env` strony,
-   - `serwery-logowania` – nazwy serwerów Waszego pluginu logowania (z `velocity.toml`).
+   - `mongodb.uri` i `mongodb.baza`: **te same** co w `.env` strony,
+   - `serwery-logowania`: nazwy serwerów Waszego pluginu logowania (z `velocity.toml`).
      **To ważne przy non-premium:** na tych serwerach komendy są zablokowane, a czas gry i IP się nie liczą,
      więc nikt nie zagłosuje ani nie połączy konta jako ktoś inny przed `/login`.
 3. `/admintworca reload` albo restart proxy.
@@ -79,7 +79,7 @@ cp .env.example .env && nano .env
 node src/server.js            # test; potem uruchom jako usługę (niżej)
 ```
 
-### Usługa systemd – `/etc/systemd/system/tworcy-web.service`
+### Usługa systemd: `/etc/systemd/system/tworcy-web.service`
 ```ini
 [Unit]
 Description=HussMC Tworcy (tworca.hussmc.pl)
@@ -97,7 +97,7 @@ WantedBy=multi-user.target
 ```
 `systemctl enable --now tworcy-web` · logi: `journalctl -u tworcy-web -f`
 
-### nginx – `/etc/nginx/sites-available/tworca.hussmc.pl`
+### nginx: `/etc/nginx/sites-available/tworca.hussmc.pl`
 ```nginx
 server {
     server_name tworca.hussmc.pl;
@@ -119,14 +119,14 @@ Strona nasłuchuje tylko na 127.0.0.1, więc jest dostępna wyłącznie przez ng
 3. **Bot** → Reset Token → `DISCORD_BOT_TOKEN`. Włącz **Message Content Intent** (bez tego bot nie przeniesie wiadomości z kanału na stronę).
 4. Zaproś bota: OAuth2 → URL Generator → scopes `bot` + `applications.commands`, uprawnienia: View Channels, Send Messages, Read Message History, Embed Links, Attach Files, **Manage Channels**, **Manage Webhooks**, **Manage Roles** (do uprawnień kanałów).
 5. Utwórz dwie kategorie (np. „Zgłoszenia twórców” i „Wypłaty twórców”), skopiuj ich ID do `.env`. Rola bota musi być wyżej niż role administracji.
-6. `DISCORD_ADMIN_ROLE_IDS` – role, które widzą kanały i mają panel admina; `DISCORD_ADMIN_USER_IDS` – dodatkowo konkretne osoby.
+6. `DISCORD_ADMIN_ROLE_IDS`: role, które widzą kanały i mają panel admina; `DISCORD_ADMIN_USER_IDS`: dodatkowo konkretne osoby.
 
 Przy zgłoszeniu lub wypłacie bot zakłada prywatny kanał (twórca + administracja) z przyciskami
 **Akceptuj / Odrzuć / Wypłacono / Zamknij**. To, co napiszecie w kanale, pojawia się na stronie, a wiadomości ze strony trafiają do kanału (przez webhook kanału, z nazwą i avatarem autora).
 Na Discordzie działa też `/tworcawyplac`.
 
 ### Webhooki
-Utwórz dwa webhooki (Ustawienia kanału → Integracje): publiczny (np. #twórcy – live, kamienie milowe, nowi twórcy, ranking miesiąca) i administracji (głosy, zgłoszenia, wypłaty, alerty, akcje adminów). Wklej je do `WEBHOOK_PUBLIC` i `WEBHOOK_ADMIN`. Pojedyncze powiadomienia wyłączysz w `settings.json` → `webhookEvents`.
+Utwórz dwa webhooki (Ustawienia kanału → Integracje): publiczny (np. #twórcy: live, kamienie milowe, nowi twórcy, ranking miesiąca) i administracji (głosy, zgłoszenia, wypłaty, alerty, akcje adminów). Wklej je do `WEBHOOK_PUBLIC` i `WEBHOOK_ADMIN`. Pojedyncze powiadomienia wyłączysz w `settings.json` → `webhookEvents`.
 
 ### TikTok (logowanie TikTokiem)
 1. https://developers.tiktok.com → Manage apps → utwórz aplikację, dodaj produkt **Login Kit** (Web).

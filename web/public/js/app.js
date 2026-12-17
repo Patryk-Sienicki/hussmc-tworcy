@@ -1,4 +1,4 @@
-/* tworca.hussmc.pl — drobne interakcje: kopiowanie, potwierdzenia, kod łączenia, czat */
+/* tworca.hussmc.pl: drobne interakcje: kopiowanie, potwierdzenia, kod łączenia, czat */
 (() => {
   'use strict';
 

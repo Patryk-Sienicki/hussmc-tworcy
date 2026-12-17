@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= typeof title !== 'undefined' ? title + ' – ' : '' %>Twórcy HussMC.PL</title>
-  <meta name="description" content="Program twórców HussMC.PL – nagrywaj, streamuj i zdobywaj nagrody za graczy, których przyprowadzisz.">
+  <title><%= typeof title !== 'undefined' ? title + ' | ' : '' %>Twórcy HussMC.PL</title>
+  <meta name="description" content="Program twórców HussMC.PL: nagrywaj, streamuj i zdobywaj nagrody za graczy, których przyprowadzisz.">
   <meta name="theme-color" content="#E6E9FF">
   <link rel="icon" href="https://hussmc.pl/img/logo-small.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
 <% const u = locals.user; const admin = locals.isAdmin; const p = locals.path || ''; %>
 <header class="topbar">
   <div class="topbar__inner">
-    <a class="topbar__logo" href="/" aria-label="Twórcy HussMC – start">
+    <a class="topbar__logo" href="/" aria-label="Twórcy HussMC, strona główna">
       <img src="https://hussmc.pl/img/logo-small.webp" alt="HussMC.PL" width="92" height="46">
       <span>Twórcy</span>
     </a>

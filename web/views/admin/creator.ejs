@@ -33,9 +33,9 @@
         <dt>Kanał</dt><dd><a href="<%= creator.url %>" target="_blank" rel="noopener"><%= creator.url %></a></dd>
         <dt>Discord</dt><dd><%= user ? (user.username + ' (' + user._id + ')') : creator.userId %></dd>
         <dt>W programie od</dt><dd><%= fmtDate(creator.createdAt) %></dd>
-        <dt>Czas gry</dt><dd><%= player ? Math.floor((player.playtime || 0) / 60) + ' min' : '—' %></dd>
+        <dt>Czas gry</dt><dd><%= player ? Math.floor((player.playtime || 0) / 60) + ' min' : '-' %></dd>
         <dt>Znane IP twórcy</dt><dd><%= player && player.ipHashes ? player.ipHashes.length : 0 %></dd>
-        <dt>Kamienie milowe</dt><dd><%= (creator.milestones || []).join(', ') || '—' %></dd>
+        <dt>Kamienie milowe</dt><dd><%= (creator.milestones || []).join(', ') || '-' %></dd>
       </dl>
       <% if (user) { %>
         <div class="actions" style="margin-top:16px">
@@ -79,9 +79,9 @@
         <tr>
           <td><%= fmtDate(p.createdAt) %></td>
           <td><%= p.votes %></td>
-          <td><%= p.currency === 'zl' ? zl(p.amount) : p.currency === 'wpln' ? p.amount + ' wPLN' : '—' %></td>
+          <td><%= p.currency === 'zl' ? zl(p.amount) : p.currency === 'wpln' ? p.amount + ' wPLN' : '-' %></td>
           <td><%= STATUS_NAMES[p.status] %></td>
-          <td><%= p.handledBy || '—' %></td>
+          <td><%= p.handledBy || '-' %></td>
           <td><a href="/panel/rozmowa/<%= p.ticketId %>">Rozmowa</a></td>
         </tr>
       <% }) %>

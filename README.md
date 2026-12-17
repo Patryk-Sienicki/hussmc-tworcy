@@ -1,4 +1,4 @@
-<h1 align="center">HussMC – Program Twórców</h1>
+<h1 align="center">HussMC: Program Twórców</h1>
 
 <p align="center">
   Kompletny system programu partnerskiego dla serwera Minecraft: gracze głosują na twórców w grze,

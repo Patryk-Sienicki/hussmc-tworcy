@@ -101,7 +101,7 @@
         <dl class="kv">
           <dt>Nick</dt><dd><%= application.mcName %></dd>
           <dt>Platforma</dt><dd><a href="<%= application.social.url %>" target="_blank" rel="noopener"><%= PLATFORM_NAMES[application.social.platform] %>: <%= application.social.name %></a></dd>
-          <dt>Obserwujący</dt><dd><%= application.social.followers != null ? application.social.followers.toLocaleString('pl-PL') : '—' %></dd>
+          <dt>Obserwujący</dt><dd><%= application.social.followers != null ? application.social.followers.toLocaleString('pl-PL') : '-' %></dd>
           <dt>Weryfikacja</dt><dd><%= application.social.verifiedVia === 'oauth' ? 'logowanie' : 'kod w opisie' %></dd>
           <dt>Status</dt><dd><%= { pending: 'Czeka', accepted: 'Zaakceptowane', rejected: 'Odrzucone' }[application.status] %></dd>
         </dl>
